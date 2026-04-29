@@ -344,10 +344,8 @@
         <div class="datapad">
             <aside class="menu">
                 <h1>104th Bataillon</h1>
-                <p>Datapad de commandement - Guerre des Clones</p>
                 <nav class="nav">
                     <button id="tab-rapports" class="active" type="button">Rapports</button>
-                    <button id="tab-transmission" type="button">Transmission cryptée</button>
                     <button id="tab-renseignements" type="button">Medical</button>
                 </nav>
                 <div class="status">
@@ -405,19 +403,6 @@
                         <p>Pour la Meute.</p>
                     </div>
 
-                    <div class="panel hidden" id="section-transmission">
-                        <h2>Transmission cryptée</h2>
-                        <p>Zone de communication sécurisée. Ecris ton message ci-dessous.</p>
-                        <div class="form-group">
-                            <label for="message-input">Message</label>
-                            <textarea id="message-input" placeholder="Entrer un message de transmission..."></textarea>
-                        </div>
-                        <div class="button-row">
-                            <button id="send-button" type="button">Envoyer</button>
-                        </div>
-                        <div id="chat-log" class="note">Aucun message envoyé pour l'instant.</div>
-                    </div>
-
                     <div class="panel hidden" id="section-renseignements">
                         <h2>Medical</h2>
                         <p>Accès aux données médicales :</p>
@@ -437,65 +422,18 @@
         const cloneIdInput = document.getElementById('id-clone');
         const tabButtons = {
             rapports: document.getElementById('tab-rapports'),
-            transmission: document.getElementById('tab-transmission'),
             renseignements: document.getElementById('tab-renseignements')
         };
         const sections = {
             rapports: document.getElementById('section-rapports'),
-            transmission: document.getElementById('section-transmission'),
             renseignements: document.getElementById('section-renseignements')
         };
-        const messageInput = document.getElementById('message-input');
-        const chatLog = document.getElementById('chat-log');
-        const sendButton = document.getElementById('send-button');
 
-        const CHAT_STORAGE_KEY = '104th-chat-log';
-        const CHAT_MAX_AGE = 24 * 60 * 60 * 1000;
         const CLONE_ID_KEY = '104th-clone-id';
         let currentCloneId = localStorage.getItem(CLONE_ID_KEY) || '';
         if (currentCloneId) {
             cloneIdInput.value = currentCloneId;
         }
-
-        function loadChatLog() {
-            const raw = localStorage.getItem(CHAT_STORAGE_KEY);
-            if (!raw) return [];
-            try {
-                const saved = JSON.parse(raw);
-                if (!Array.isArray(saved)) return [];
-                const now = Date.now();
-                const fresh = saved.filter(entry => now - entry.ts < CHAT_MAX_AGE);
-                if (fresh.length !== saved.length) {
-                    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(fresh));
-                }
-                return fresh;
-            } catch (error) {
-                return [];
-            }
-        }
-
-        function saveChatLog(log) {
-            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(log));
-        }
-
-        function renderChatLog(log) {
-            chatLog.innerHTML = '';
-            if (!log.length) {
-                chatLog.textContent = 'Aucun message envoyé pour l\'instant.';
-                return;
-            }
-            log.forEach(entry => {
-                const line = document.createElement('p');
-                const userLabel = entry.user ? ` [${entry.user}]` : '';
-                line.textContent = `> ${new Date(entry.ts).toLocaleTimeString('fr-FR')}${userLabel} - ${entry.text}`;
-                line.style.margin = '0 0 8px';
-                line.style.color = '#c9ffe2';
-                chatLog.appendChild(line);
-            });
-        }
-
-        const savedChat = loadChatLog();
-        renderChatLog(savedChat);
 
         loginButton.addEventListener('click', () => {
             const id = cloneIdInput.value.trim() || 'CT-2125';
@@ -513,20 +451,6 @@
                     sections[sec].classList.toggle('hidden', sec !== key);
                 });
             });
-        });
-
-        sendButton.addEventListener('click', () => {
-            const text = messageInput.value.trim();
-            if (!text) return;
-            const entry = {
-                text,
-                ts: Date.now(),
-                user: currentCloneId || cloneIdInput.value.trim() || 'CT-2125'
-            };
-            savedChat.push(entry);
-            saveChatLog(savedChat);
-            renderChatLog(savedChat);
-            messageInput.value = '';
         });
     </script>
 </body>

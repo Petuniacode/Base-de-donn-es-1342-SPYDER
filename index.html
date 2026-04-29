@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datapad 104th Bataillon</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #020308;
+            color: #8cffb5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1400px;
+            background: radial-gradient(circle at top, rgba(24, 255, 170, 0.12), transparent 25%),
+                        linear-gradient(180deg, #06090f 0%, #05090f 35%, #02050a 65%, #000204 100%);
+            overflow: hidden;
+        }
+
+        .venator-background {
+            position: absolute;
+            inset: 0;
+            z-index: -3;
+            background: radial-gradient(circle at 50% 30%, rgba(135, 212, 181, 0.09), transparent 28%),
+                        radial-gradient(circle at 15% 15%, rgba(70, 135, 180, 0.08), transparent 18%),
+                        radial-gradient(circle at 85% 20%, rgba(120, 190, 170, 0.08), transparent 15%);
+            overflow: hidden;
+        }
+
+        .venator-background::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            width: 68%;
+            height: 26%;
+            transform: translateX(-50%);
+            background: rgba(101, 180, 190, 0.06);
+            border: 1px solid rgba(160, 255, 210, 0.12);
+            border-radius: 50% 50% 12% 12%;
+            box-shadow: 0 0 120px rgba(85, 220, 190, 0.05);
+            filter: blur(0.5px);
+        }
+
+        .venator-background::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(90deg, rgba(255,255,255,0.02) 2px, transparent 2px),
+                              linear-gradient(180deg, rgba(255,255,255,0.02) 2px, transparent 2px);
+            background-size: 120px 120px;
+            opacity: 0.08;
+        }
+
+        .wrapper {
+            width: min(980px, 96vw);
+            max-width: 980px;
+            min-height: 680px;
+            position: relative;
+            border-radius: 28px;
+            border: 1px solid rgba(140, 255, 181, 0.16);
+            background: rgba(5, 12, 26, 0.92);
+            box-shadow: 0 0 120px rgba(40, 255, 180, 0.08);
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transform: rotateX(12deg) rotateY(-4deg);
+        }
+
+        .wrapper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 28px;
+            box-shadow: inset 0 0 0 1px rgba(140,255,181,0.08), inset 0 0 60px rgba(110, 230, 180, 0.05);
+            pointer-events: none;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle at 10% 10%, rgba(140,255,181,0.12) 0%, transparent 25%),
+                              radial-gradient(circle at 80% 20%, rgba(140,255,181,0.08) 0%, transparent 30%),
+                              linear-gradient(90deg, rgba(255,255,255,0.02), transparent 20%, transparent 80%, rgba(255,255,255,0.02));
+        }
+
+        .datapad-icon {
+            position: absolute;
+            right: 24px;
+            bottom: 24px;
+            width: 92px;
+            height: 92px;
+            z-index: 4;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .datapad-icon .icon-shell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 24px;
+            background: radial-gradient(circle at 30% 25%, rgba(140,255,181,0.22), rgba(5, 12, 22, 0.95));
+            border: 1px solid rgba(140,255,181,0.2);
+            box-shadow: 0 0 30px rgba(60, 255, 180, 0.12);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .datapad-icon .icon-shell::before {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+            pointer-events: none;
+        }
+
+        .datapad-icon svg,
+        .datapad-icon img {
+            position: relative;
+            width: 62px;
+            height: 62px;
+            z-index: 1;
+        }
+
+        .datapad-icon img {
+            object-fit: contain;
+            border-radius: 18px;
+        }
+
+        .datapad {
+            position: relative;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100%;
+        }
+
+        .menu {
+            padding: 28px 22px;
+            background: linear-gradient(180deg, rgba(10, 20, 35, 0.96), rgba(7, 13, 26, 0.96));
+            border-right: 1px solid rgba(140,255,181,0.14);
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .menu h1 {
+            margin: 0;
+            font-size: 0.95rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #9cffba;
+        }
+
+        .menu p {
+            margin: 0;
+            color: rgba(196, 255, 203, 0.8);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .nav {
+            display: grid;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .nav button {
+            width: 100%;
+            border: none;
+            background: rgba(12, 22, 38, 0.9);
+            color: #b3ffd1;
+            padding: 16px 18px;
+            border-radius: 14px;
+            text-align: left;
+            font-size: 0.98rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: transform .18s ease, background .18s ease;
+        }
+
+        .nav button.active,
+        .nav button:hover {
+            background: rgba(142, 255, 186, 0.18);
+            transform: translateX(4px);
+            color: #effff1;
+        }
+
+        .status {
+            margin-top: auto;
+            padding: 16px;
+            border-radius: 16px;
+            background: rgba(10, 18, 34, 0.94);
+            border: 1px solid rgba(140,255,181,0.12);
+            color: rgba(192, 255, 210, 0.88);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .content {
+            position: relative;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .content::before {
+            content: '';
+            position: absolute;
+            inset: 16px;
+            border: 1px dashed rgba(140,255,181,0.14);
+            border-radius: 22px;
+            pointer-events: none;
+        }
+
+        .auth,
+        .panel {
+            position: relative;
+            z-index: 1;
+            background: rgba(8, 16, 32, 0.92);
+            border: 1px solid rgba(140,255,181,0.16);
+            border-radius: 22px;
+            box-shadow: inset 0 0 30px rgba(0,255,150,0.04);
+            padding: 26px;
+            max-height: calc(100vh - 260px);
+            overflow-y: auto;
+        }
+
+        .auth h2,
+        .panel h2 {
+            margin: 0 0 16px;
+            color: #bafdd5;
+            font-size: 1.4rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .auth p,
+        .panel p,
+        .panel .note {
+            margin: 0;
+            color: #d8ffee;
+            line-height: 1.7;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .form-group label {
+            color: #9ffece;
+            font-size: 0.94rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(140,255,181,0.14);
+            background: rgba(8, 18, 32, 0.95);
+            color: #e8ffed;
+            outline: none;
+            resize: vertical;
+        }
+
+        .form-group textarea { min-height: 150px; }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .button-row button,
+        .auth button {
+            border: none;
+            background: linear-gradient(135deg, #78ffb8, #62c6ff);
+            color: #06101a;
+            padding: 13px 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform .18s ease, opacity .18s ease;
+        }
+
+        .button-row button:hover,
+        .auth button:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        .hidden { display: none !important; }
+
+        .note {
+            color: rgba(180, 255, 210, 0.8);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 900px) {
+            .datapad { grid-template-columns: 1fr; }
+            .menu { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 14px; border-right: none; border-bottom: 1px solid rgba(140,255,181,0.12); padding-bottom: 18px; }
+            .nav { grid-template-columns: repeat(2, minmax(0,1fr)); width: 100%; }
+            .status { width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            .wrapper { min-height: auto; }
+            .content { padding: 20px; }
+            .auth, .panel { padding: 20px; }
+            .menu { padding: 18px 14px; }
+            .nav button { padding: 14px 12px; font-size: 0.92rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="venator-background" aria-hidden="true"></div>
+    <div class="wrapper">
+        <div class="overlay"></div>
+        <div class="datapad-icon" aria-hidden="true">
+            <div class="icon-shell">
+                <img src="wolf.png" alt="Logo Wolfpack 104th" />
+            </div>
+        </div>
+        <div class="datapad">
+            <aside class="menu">
+                <h1>104th Bataillon</h1>
+                <p>Datapad de commandement - Guerre des Clones</p>
+                <nav class="nav">
+                    <button id="tab-rapports" class="active" type="button">Rapports</button>
+                    <button id="tab-transmission" type="button">Transmission cryptée</button>
+                    <button id="tab-renseignements" type="button">Medical</button>
+                </nav>
+                <div class="status">
+                    <strong>Statut :</strong> Unité en vie / Dossier du Clone Trooper 1342 SPYDER
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="auth-screen" class="auth">
+                    <h2>Accès clone</h2>
+                    <div class="form-group">
+                        <label for="id-clone">Identifiant</label>
+                        <input id="id-clone" type="text" placeholder="CT-2125" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="pass-clone">Mot de passe</label>
+                        <input id="pass-clone" type="password" placeholder="••••••••" autocomplete="current-password">
+                    </div>
+                    <button id="login-button" type="button">Connexion</button>
+                    <p class="note">Entrez vos identifiants Clone</p>
+                </section>
+
+                <section id="content-screen" class="hidden">
+                    <div class="panel" id="section-rapports">
+                        <h2>Rapports opérationnels du 28/04</h2>
+                        <p>Unité : Escouade ARF "Hunter"</p>
+                        <p>Matricule : CT-1342</p>
+                        <p>Théâtre d’opération : Zone forestière / secteur urbain mixte</p>
+                        <p>Type d’opération : Reconnaissance avancée et soutien tactique</p>
+                        <p>Statut : Complété</p>
+                        <p></p>
+                        <p><strong>PHASE I — RECONNAISSANCE FORESTIÈRE</strong></p>
+                        <p>Nous avons été déployés dans une zone à forte densité forestière avec relief montagneux marqué. L’escouade ARF "Hunter" a reçu pour mission d’effectuer une reconnaissance avancée sur deux avant-postes ennemis identifiés.</p>
+                        <p>Progression effectuée en discrétion maximale, en exploitant efficacement la topographie du terrain : zones montagneuses, couvert végétal dense et grands arbres ont permis de limiter notre signature visuelle et thermique.</p>
+                        <p>Le premier avant-poste a été observé avec succès. Nous avons transmis un maximum d’informations tactiques concernant les positions ennemies, leurs effectifs et leurs schémas de patrouille.</p>
+                        <p>En progression vers le second objectif, l’escouade a été repérée par des unités droïdes en patrouille. Engagement immédiat. Résistance ennemie modérée mais soutenue.</p>
+                        <p>La situation s’est dégradée suite à l’intervention d’unités droïdes spécialisées (Spec Ops), qui ont exécuté une manœuvre de contournement efficace. Face au risque d’encerclement, décision prise de rompre le contact et de se replier vers les lignes principales.</p>
+                        <p>Fin de phase marquée par un repositionnement stratégique : l’escouade a apporté un soutien au front principal depuis des positions élevées et sécurisées, permettant un appui tactique efficace.</p>
+                        <p></p>
+                        <p><strong>PHASE II — MANŒUVRE AUTONOME EN ZONE MIXTE</strong></p>
+                        <p>Durant la seconde phase, l’escouade "Hunter" a été placée en autonomie opérationnelle dans un environnement combinant structures urbaines et zones boisées.</p>
+                        <p>Objectif : contourner les lignes ennemies afin de mener une attaque de flanc et désorganiser les forces adverses en soutien au front principal.</p>
+                        <p>Manœuvre exécutée avec succès. Utilisation coordonnée du terrain et des axes urbains pour infiltration et progression discrète. L’ennemi a été pris à revers, entraînant une désorganisation significative de ses lignes.</p>
+                        <p>L’action a permis de soulager la pression sur les forces alliées engagées en frontal.</p>
+                        <p></p>
+                        <p><strong>BILAN</strong></p>
+                        <p>Objectifs atteints : Oui</p>
+                        <p>Pertes : Aucune au sein de l’escouade "Hunter"</p>
+                        <p>Efficacité opérationnelle : Élevée</p>
+                        <p>Menaces rencontrées : Droïdes de patrouille standard, unités Spec Ops</p>
+                        <p>Recommandations : Renforcer les protocoles de détection anti-contournement face aux unités spécialisées ennemies</p>
+                        <p></p>
+                        <p>Rapport rédigé par : CT-1342</p>
+                        <p>Escouade ARF "Hunter"</p>
+                        <p>Pour la Meute.</p>
+                    </div>
+
+                    <div class="panel hidden" id="section-transmission">
+                        <h2>Transmission cryptée</h2>
+                        <p>Zone de communication sécurisée. Ecris ton message ci-dessous.</p>
+                        <div class="form-group">
+                            <label for="message-input">Message</label>
+                            <textarea id="message-input" placeholder="Entrer un message de transmission..."></textarea>
+                        </div>
+                        <div class="button-row">
+                            <button id="send-button" type="button">Envoyer</button>
+                        </div>
+                        <div id="chat-log" class="note">Aucun message envoyé pour l'instant.</div>
+                    </div>
+
+                    <div class="panel hidden" id="section-renseignements">
+                        <h2>Medical</h2>
+                        <p>Accès aux données médicales :</p>
+                        <p>- Diverses blessures à l'épaule gauche et droite</p>
+                        <p>- Lésions aux niveau des bras et des jambes</p>
+                        <p>- cicatrices à l'œil droit</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const loginButton = document.getElementById('login-button');
+        const authScreen = document.getElementById('auth-screen');
+        const contentScreen = document.getElementById('content-screen');
+        const cloneIdInput = document.getElementById('id-clone');
+        const tabButtons = {
+            rapports: document.getElementById('tab-rapports'),
+            transmission: document.getElementById('tab-transmission'),
+            renseignements: document.getElementById('tab-renseignements')
+        };
+        const sections = {
+            rapports: document.getElementById('section-rapports'),
+            transmission: document.getElementById('section-transmission'),
+            renseignements: document.getElementById('section-renseignements')
+        };
+        const messageInput = document.getElementById('message-input');
+        const chatLog = document.getElementById('chat-log');
+        const sendButton = document.getElementById('send-button');
+
+        const CHAT_STORAGE_KEY = '104th-chat-log';
+        const CHAT_MAX_AGE = 24 * 60 * 60 * 1000;
+        const CLONE_ID_KEY = '104th-clone-id';
+        let currentCloneId = localStorage.getItem(CLONE_ID_KEY) || '';
+        if (currentCloneId) {
+            cloneIdInput.value = currentCloneId;
+        }
+
+        function loadChatLog() {
+            const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+            if (!raw) return [];
+            try {
+                const saved = JSON.parse(raw);
+                if (!Array.isArray(saved)) return [];
+                const now = Date.now();
+                const fresh = saved.filter(entry => now - entry.ts < CHAT_MAX_AGE);
+                if (fresh.length !== saved.length) {
+                    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(fresh));
+                }
+                return fresh;
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function saveChatLog(log) {
+            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(log));
+        }
+
+        function renderChatLog(log) {
+            chatLog.innerHTML = '';
+            if (!log.length) {
+                chatLog.textContent = 'Aucun message envoyé pour l\'instant.';
+                return;
+            }
+            log.forEach(entry => {
+                const line = document.createElement('p');
+                const userLabel = entry.user ? ` [${entry.user}]` : '';
+                line.textContent = `> ${new Date(entry.ts).toLocaleTimeString('fr-FR')}${userLabel} - ${entry.text}`;
+                line.style.margin = '0 0 8px';
+                line.style.color = '#c9ffe2';
+                chatLog.appendChild(line);
+            });
+        }
+
+        const savedChat = loadChatLog();
+        renderChatLog(savedChat);
+
+        loginButton.addEventListener('click', () => {
+            const id = cloneIdInput.value.trim() || 'CT-2125';
+            currentCloneId = id;
+            localStorage.setItem(CLONE_ID_KEY, id);
+            authScreen.classList.add('hidden');
+            contentScreen.classList.remove('hidden');
+        });
+
+        Object.keys(tabButtons).forEach(key => {
+            tabButtons[key].addEventListener('click', () => {
+                Object.values(tabButtons).forEach(btn => btn.classList.remove('active'));
+                tabButtons[key].classList.add('active');
+                Object.keys(sections).forEach(sec => {
+                    sections[sec].classList.toggle('hidden', sec !== key);
+                });
+            });
+        });
+
+        sendButton.addEventListener('click', () => {
+            const text = messageInput.value.trim();
+            if (!text) return;
+            const entry = {
+                text,
+                ts: Date.now(),
+                user: currentCloneId || cloneIdInput.value.trim() || 'CT-2125'
+            };
+            savedChat.push(entry);
+            saveChatLog(savedChat);
+            renderChatLog(savedChat);
+            messageInput.value = '';
+        });
+    </script>
+</body>
+</html>
